@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titre %}Réservations{% endblock %}
+{% block contenu %}
+<h1>Réservations en attente</h1>
+{% if reservations %}
+<div class="table-responsive">
+<table class="table align-middle">
+  <thead><tr><th>Adhérent</th><th>Livre</th><th>Disponibilité</th><th>Date</th><th></th></tr></thead>
+  <tbody>
+  {% for r in reservations %}
+    <tr>
+      <td>{{ r.utilisateur.nom_complet }}</td>
+      <td>{{ r.livre.titre }}</td>
+      <td>{{ 'Disponible' if r.livre.est_disponible() else 'Indisponible' }}</td>
+      <td>{{ r.date_reservation.strftime('%d/%m/%Y') }}</td>
+      <td>
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="reservation_id" value="{{ r.id }}">
+          <button class="btn btn-sm btn-outline-secondary">Marquer comme traitée</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p>Aucune réservation en attente.</p>
+{% endif %}
+{% endblock %}

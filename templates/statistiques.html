@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titre %}Statistiques{% endblock %}
+{% block contenu %}
+<h1>Statistiques</h1>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="carte"><div class="stat">{{ livres }}</div>livres au catalogue</div></div>
+  <div class="col-6 col-md-3"><div class="carte"><div class="stat">{{ adherents }}</div>adhérents</div></div>
+  <div class="col-6 col-md-3"><div class="carte"><div class="stat">{{ total }}</div>emprunts au total</div></div>
+  <div class="col-6 col-md-3"><div class="carte"><div class="stat">{{ retards }}</div>retards en cours</div></div>
+</div>
+<h2 class="h5">Livres les plus empruntés</h2>
+{% if top %}
+<ol>{% for titre, nb in top %}<li>{{ titre }} : {{ nb }} emprunt(s)</li>{% endfor %}</ol>
+{% else %}<p>Aucun emprunt enregistré pour l'instant.</p>{% endif %}
+{% endblock %}

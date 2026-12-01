@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titre %}{{ 'Modifier' if livre else 'Ajouter' }} un livre{% endblock %}
+{% block contenu %}
+<h1>{{ 'Modifier le livre' if livre else 'Ajouter un livre' }}</h1>
+<form method="post" class="carte" style="max-width:640px">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="mb-3"><label class="form-label" for="titre">Titre</label>
+    <input class="form-control" id="titre" name="titre" required value="{{ livre.titre if livre else '' }}"></div>
+  <div class="mb-3"><label class="form-label" for="auteur">Auteur</label>
+    <input class="form-control" id="auteur" name="auteur" required value="{{ livre.auteur if livre else '' }}"></div>
+  <div class="row">
+    <div class="col-md-6 mb-3"><label class="form-label" for="isbn">ISBN</label>
+      <input class="form-control" id="isbn" name="isbn" value="{{ (livre.isbn or '') if livre else '' }}"></div>
+    <div class="col-md-3 mb-3"><label class="form-label" for="annee">Année</label>
+      <input class="form-control" id="annee" name="annee" type="number" value="{{ (livre.annee or '') if livre else '' }}"></div>
+    <div class="col-md-3 mb-3"><label class="form-label" for="nb">Exemplaires</label>
+      <input class="form-control" id="nb" name="nb_exemplaires" type="number" min="0" value="{{ livre.nb_exemplaires if livre else 1 }}"></div>
+  </div>
+  <div class="row">
+    <div class="col-md-6 mb-3"><label class="form-label" for="categorie_id">Catégorie</label>
+      <select class="form-select" id="categorie_id" name="categorie_id">
+        <option value="">Aucune</option>
+        {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if livre and livre.categorie_id == c.id }}>{{ c.nom }}</option>{% endfor %}
+      </select></div>
+    <div class="col-md-6 mb-3"><label class="form-label" for="nc">Ou nouvelle catégorie</label>
+      <input class="form-control" id="nc" name="nouvelle_categorie"></div>
+  </div>
+  <button class="btn btn-principal">Enregistrer le livre</button>
+</form>
+{% endblock %}

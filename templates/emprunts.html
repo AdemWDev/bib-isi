@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block titre %}Emprunts{% endblock %}
+{% block contenu %}
+<h1>Emprunts en cours</h1>
+<form method="post" class="carte mb-4 row g-2 align-items-end">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="col-md-5"><label class="form-label" for="email">E-mail de l'adhérent</label>
+    <input class="form-control" id="email" name="email" type="email" required></div>
+  <div class="col-md-5"><label class="form-label" for="livre_id">Livre</label>
+    <select class="form-select" id="livre_id" name="livre_id" required>
+      {% for l in livres %}<option value="{{ l.id }}">{{ l.titre }} ({{ l.nb_disponibles }} dispo.)</option>{% endfor %}
+    </select></div>
+  <div class="col-md-2"><button class="btn btn-principal w-100">Enregistrer l'emprunt</button></div>
+</form>
+
+{% if emprunts %}
+<div class="table-responsive">
+<table class="table align-middle">
+  <thead><tr><th>Adhérent</th><th>Livre</th><th>Retour prévu</th><th></th></tr></thead>
+  <tbody>
+  {% for e in emprunts %}
+    <tr class="{{ 'ligne-retard' if e.est_en_retard() }}">
+      <td>{{ e.utilisateur.nom_complet }}</td>
+      <td>{{ e.livre.titre }}</td>
+      <td>{{ e.date_retour_prevue.strftime('%d/%m/%Y') }}{% if e.est_en_retard() %} <strong>(en retard)</strong>{% endif %}</td>
+      <td>
+        <form method="post" action="{{ url_for('main.retour', emprunt_id=e.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-outline-secondary">Enregistrer le retour</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p>Aucun emprunt en cours.</p>
+{% endif %}
+{% endblock %}

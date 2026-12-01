@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block titre %}{{ livre.titre }}{% endblock %}
+{% block contenu %}
+<h1>{{ livre.titre }}</h1>
+<div class="carte mb-3">
+  <p class="mb-1"><strong>Auteur :</strong> {{ livre.auteur }}</p>
+  <p class="mb-1"><strong>Catégorie :</strong> {{ livre.categorie.nom if livre.categorie else '—' }}</p>
+  <p class="mb-1"><strong>Année :</strong> {{ livre.annee or '—' }}</p>
+  <p class="mb-1"><strong>ISBN :</strong> {{ livre.isbn or '—' }}</p>
+  <p class="mb-0"><strong>Exemplaires disponibles :</strong> {{ livre.nb_disponibles }} sur {{ livre.nb_exemplaires }}</p>
+</div>
+
+{% if current_user.is_authenticated and current_user.role == 'etudiant' and not livre.est_disponible() %}
+  {% if deja_reserve %}
+    <p>Vous avez déjà réservé ce livre.</p>
+  {% else %}
+    <form method="post" action="{{ url_for('main.reserver', livre_id=livre.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-principal">Réserver ce livre</button>
+    </form>
+  {% endif %}
+{% elif not current_user.is_authenticated and not livre.est_disponible() %}
+  <p><a href="{{ url_for('main.connexion') }}">Connectez-vous</a> pour réserver ce livre.</p>
+{% endif %}
+
+{% if current_user.is_authenticated and current_user.role in ('bibliothecaire', 'admin') %}
+  <div class="d-flex gap-2 mt-3">
+    <a class="btn btn-outline-secondary" href="{{ url_for('main.livre_modifier', livre_id=livre.id) }}">Modifier</a>
+    <form method="post" action="{{ url_for('main.livre_supprimer', livre_id=livre.id) }}" onsubmit="return confirm('Supprimer ce livre ?');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-outline-danger">Supprimer</button>
+    </form>
+  </div>
+{% endif %}
+{% endblock %}

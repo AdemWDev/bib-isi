@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titre %}Mes emprunts{% endblock %}
+{% block contenu %}
+<h1>Mes emprunts</h1>
+{% if emprunts %}
+<div class="table-responsive">
+<table class="table align-middle">
+  <thead><tr><th>Livre</th><th>Emprunté le</th><th>Retour prévu</th><th>Statut</th></tr></thead>
+  <tbody>
+  {% for e in emprunts %}
+    <tr class="{{ 'ligne-retard' if e.est_en_retard() }}">
+      <td><a href="{{ url_for('main.fiche_livre', livre_id=e.livre.id) }}">{{ e.livre.titre }}</a></td>
+      <td>{{ e.date_emprunt.strftime('%d/%m/%Y') }}</td>
+      <td>{{ e.date_retour_prevue.strftime('%d/%m/%Y') }}</td>
+      <td>{% if e.date_retour_effective %}Rendu le {{ e.date_retour_effective.strftime('%d/%m/%Y') }}
+          {% elif e.est_en_retard() %}<strong>En retard</strong>
+          {% else %}En cours{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p>Vous n'avez encore emprunté aucun livre. Parcourez le <a href="{{ url_for('main.catalogue') }}">catalogue</a>.</p>
+{% endif %}
+
+{% if reservations %}
+<h2 class="h5 mt-4">Mes réservations en attente</h2>
+<ul>{% for r in reservations %}<li>{{ r.livre.titre }} (depuis le {{ r.date_reservation.strftime('%d/%m/%Y') }})</li>{% endfor %}</ul>
+{% endif %}
+{% endblock %}

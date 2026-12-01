@@ -1,0 +1,17 @@
+:root { --encre:#1f2a24; --vert:#2f5d46; --vert-clair:#e6efe9; --papier:#f7f8f5; }
+body { background:var(--papier); color:var(--encre); font-family:Georgia,"Times New Roman",serif; line-height:1.55; }
+h1,h2,h3,.navbar-brand,.btn,.form-label,th { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+h1 { font-size:1.7rem; margin-bottom:1.2rem; }
+.navbar { background:var(--vert); }
+.navbar .nav-link, .navbar-brand { color:#fff !important; }
+.navbar .nav-link:hover { text-decoration:underline; }
+.btn-principal { background:var(--vert); color:#fff; border:0; }
+.btn-principal:hover { background:#244a38; color:#fff; }
+.btn:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline:3px solid #f2b705; outline-offset:2px; }
+.table > :not(caption) > * > * { background:transparent; }
+.table thead th { border-bottom:2px solid var(--vert); }
+.badge-dispo { background:var(--vert-clair); color:var(--vert); }
+.badge-indispo { background:#f6dedb; color:#8a2b20; }
+.ligne-retard { background:#fbeceb !important; }
+.carte { background:#fff; border:1px solid #dfe5df; border-radius:6px; padding:1.2rem; }
+.stat { font-family:system-ui,sans-serif; font-size:2rem; font-weight:600; color:var(--vert); }

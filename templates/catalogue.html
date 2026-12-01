@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block titre %}Catalogue{% endblock %}
+{% block contenu %}
+<h1>Catalogue des livres</h1>
+<form class="row g-2 mb-4" method="get">
+  <div class="col-md-6"><input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Titre ou auteur" aria-label="Rechercher"></div>
+  <div class="col-md-3">
+    <select class="form-select" name="categorie" aria-label="Catégorie">
+      <option value="">Toutes les catégories</option>
+      {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if c.id == cat_id }}>{{ c.nom }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3"><button class="btn btn-principal w-100">Rechercher</button></div>
+</form>
+
+{% if livres %}
+<div class="table-responsive">
+<table class="table align-middle">
+  <thead><tr><th>Titre</th><th>Auteur</th><th>Catégorie</th><th>Disponibilité</th></tr></thead>
+  <tbody>
+  {% for l in livres %}
+    <tr>
+      <td><a href="{{ url_for('main.fiche_livre', livre_id=l.id) }}">{{ l.titre }}</a></td>
+      <td>{{ l.auteur }}</td>
+      <td>{{ l.categorie.nom if l.categorie else '—' }}</td>
+      <td>{% if l.est_disponible() %}<span class="badge badge-dispo">{{ l.nb_disponibles }} disponible(s)</span>
+          {% else %}<span class="badge badge-indispo">Indisponible</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p>Aucun livre ne correspond à votre recherche. Essayez un autre mot-clé ou retirez le filtre de catégorie.</p>
+{% endif %}
+{% endblock %}

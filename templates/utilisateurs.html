@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titre %}Comptes{% endblock %}
+{% block contenu %}
+<h1>Gestion des comptes</h1>
+<div class="table-responsive">
+<table class="table align-middle">
+  <thead><tr><th>Nom</th><th>E-mail</th><th>Rôle</th><th>Statut</th><th></th></tr></thead>
+  <tbody>
+  {% for u in utilisateurs %}
+    <tr>
+      <td>{{ u.nom_complet }}</td>
+      <td>{{ u.email }}</td>
+      <td><select class="form-select form-select-sm" name="role" form="f{{ u.id }}" aria-label="Rôle de {{ u.nom_complet }}">
+        {% for r in roles %}<option value="{{ r }}" {{ 'selected' if u.role == r }}>{{ r }}</option>{% endfor %}
+      </select></td>
+      <td><select class="form-select form-select-sm" name="actif" form="f{{ u.id }}" aria-label="Statut de {{ u.nom_complet }}">
+        <option value="1" {{ 'selected' if u.actif }}>Actif</option>
+        <option value="0" {{ 'selected' if not u.actif }}>Désactivé</option>
+      </select></td>
+      <td>
+        <form id="f{{ u.id }}" method="post" action="{{ url_for('main.utilisateur_modifier', user_id=u.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-outline-secondary">Enregistrer</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}
