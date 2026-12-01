@@ -141,34 +141,72 @@ def reserver(livre_id):
 
 # -------------------------------------------------------------- bibliothécaire
 def _lire_formulaire_livre(livre):
-    livre.titre = request.form["titre"].strip()
-    livre.auteur = request.form["auteur"].strip()
+    titre = request.form.get("titre", "").strip()
+    auteur = request.form.get("auteur", "").strip()
+
+    if not titre or not auteur:
+        return "Le titre et l'auteur sont obligatoires."
+
+    try:
+        nb = int(request.form.get("nb_exemplaires", "1"))
+        annee = request.form.get("annee", "").strip()
+        annee = int(annee) if annee else None
+    except (ValueError, TypeError):
+        return "Veuillez saisir des nombres valides."
+
+    if nb < 0:
+        return "Le nombre d'exemplaires ne peut pas être négatif."
+
+    if annee is not None and annee < 0:
+        return "L'année n'est pas valide."
+
+    # Nombre de copies actuellement empruntées
+    empruntes = 0
+    if livre.id is not None:
+        empruntes = livre.nb_exemplaires - livre.nb_disponibles
+
+    # Impossible de réduire le total sous les copies empruntées
+    if nb < empruntes:
+        return (
+            f"Modification impossible : {empruntes} exemplaire(s) "
+            "sont actuellement empruntés."
+        )
+
+    livre.titre = titre
+    livre.auteur = auteur
     livre.isbn = request.form.get("isbn", "").strip() or None
-    livre.annee = request.form.get("annee", type=int)
+    livre.annee = annee
+
+    # Mise à jour cohérente du stock
+    livre.nb_exemplaires = nb
+    livre.nb_disponibles = nb - empruntes
+
     nouvelle_cat = request.form.get("nouvelle_categorie", "").strip()
+
     if nouvelle_cat:
-        cat = Categorie.query.filter_by(nom=nouvelle_cat).first() or Categorie(nom=nouvelle_cat)
-        db.session.add(cat)
-        db.session.flush()
+        cat = Categorie.query.filter_by(nom=nouvelle_cat).first()
+        if cat is None:
+            cat = Categorie(nom=nouvelle_cat)
+            db.session.add(cat)
+            db.session.flush()
+
         livre.categorie_id = cat.id
     else:
-        livre.categorie_id = request.form.get("categorie_id", type=int)
-    nb = max(request.form.get("nb_exemplaires", 1, type=int), 0)
-    if livre.id is None:
-        livre.nb_exemplaires = livre.nb_disponibles = nb
-    else:  # on ajuste les exemplaires disponibles selon la différence
-        livre.nb_disponibles = max(livre.nb_disponibles + nb - livre.nb_exemplaires, 0)
-        livre.nb_exemplaires = nb
+        livre.categorie_id = request.form.get(
+            "categorie_id", type=int
+        ) or None
 
+    return None
 
 @bp.route("/biblio/livres/nouveau", methods=["GET", "POST"])
 @role_required("bibliothecaire", "admin")
 def livre_nouveau():
     if request.method == "POST":
         livre = Livre()
-        _lire_formulaire_livre(livre)
-        if not (livre.titre and livre.auteur):
-            flash("Le titre et l'auteur sont obligatoires.", "danger")
+        erreur = _lire_formulaire_livre(livre)
+
+        if erreur:
+            flash(erreur, "danger")
         else:
             db.session.add(livre)
             db.session.commit()
@@ -183,10 +221,13 @@ def livre_nouveau():
 def livre_modifier(livre_id):
     livre = db.get_or_404(Livre, livre_id)
     if request.method == "POST":
-        _lire_formulaire_livre(livre)
-        db.session.commit()
-        flash("Livre modifié.", "success")
-        return redirect(url_for("main.fiche_livre", livre_id=livre.id))
+        erreur = _lire_formulaire_livre(livre)
+        if erreur:
+            flash(erreur, "danger")
+        else:
+            db.session.commit()
+            flash("Livre modifié.", "success")
+            return redirect(url_for("main.fiche_livre", livre_id=livre.id))
     return render_template("livre_form.html", livre=livre,
                            categories=Categorie.query.order_by(Categorie.nom).all())
 
