@@ -1,0 +1,186 @@
+' ============================================================
+' 1. DIAGRAMME DE CAS D'UTILISATION GLOBAL
+' ============================================================
+@startuml cas_utilisation_global
+left to right direction
+skinparam packageStyle rectangle
+
+actor Visiteur
+actor "Étudiant" as Etudiant
+actor "Bibliothécaire" as Biblio
+actor "Administrateur" as Admin
+
+Visiteur <|-- Etudiant
+
+rectangle "Application de gestion de bibliothèque" {
+  usecase "Consulter le catalogue" as UC1
+  usecase "Rechercher un livre" as UC2
+  usecase "S'inscrire" as UC3
+  usecase "S'authentifier" as UC4
+  usecase "Réserver un livre" as UC5
+  usecase "Consulter mes emprunts" as UC6
+  usecase "Consulter mon historique" as UC7
+  usecase "Gérer les livres" as UC8
+  usecase "Enregistrer un emprunt" as UC9
+  usecase "Enregistrer un retour" as UC10
+  usecase "Traiter les réservations" as UC11
+  usecase "Consulter les retards" as UC12
+  usecase "Consulter les statistiques" as UC13
+  usecase "Gérer les comptes" as UC14
+  usecase "Paramétrer les règles de prêt" as UC15
+}
+
+Visiteur --> UC1
+Visiteur --> UC2
+Visiteur --> UC3
+Etudiant --> UC4
+Etudiant --> UC5
+Etudiant --> UC6
+Etudiant --> UC7
+
+Biblio --> UC4
+Biblio --> UC8
+Biblio --> UC9
+Biblio --> UC10
+Biblio --> UC11
+Biblio --> UC12
+Biblio --> UC13
+
+Admin --> UC4
+Admin --> UC14
+Admin --> UC15
+
+UC5 ..> UC4 : <<include>>
+UC6 ..> UC4 : <<include>>
+UC7 ..> UC4 : <<include>>
+@enduml
+
+
+' ============================================================
+' 2. DIAGRAMME DE CAS D'UTILISATION DÉTAILLÉ : ENREGISTRER UN EMPRUNT
+' ============================================================
+@startuml cas_utilisation_detaille
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Bibliothécaire" as Biblio
+
+rectangle "Enregistrer un emprunt" {
+  usecase "Enregistrer un emprunt" as UC9
+  usecase "Rechercher l'adhérent" as A1
+  usecase "Rechercher le livre" as A2
+  usecase "Vérifier la disponibilité" as A3
+  usecase "Vérifier les règles de prêt" as A4
+  usecase "Calculer la date de retour" as A5
+  usecase "Signaler un refus" as A6
+}
+
+Biblio --> UC9
+UC9 ..> A1 : <<include>>
+UC9 ..> A2 : <<include>>
+UC9 ..> A3 : <<include>>
+UC9 ..> A4 : <<include>>
+UC9 ..> A5 : <<include>>
+A6 ..> UC9 : <<extend>>
+
+note right of A6
+  Si le livre est indisponible
+  ou si l'adhérent a atteint sa limite
+  ou a un retard en cours.
+end note
+@enduml
+
+
+' ============================================================
+' 3. DIAGRAMME DE SÉQUENCE : ENREGISTREMENT D'UN EMPRUNT
+' ============================================================
+@startuml sequence_emprunt
+actor "Bibliothécaire" as B
+participant "Navigateur" as N
+participant "Contrôleur\n(Flask)" as C
+participant "Modèles\n(SQLAlchemy)" as M
+database "Base de données" as BD
+
+B -> N : Saisit adhérent + livre
+N -> C : POST /emprunts
+C -> C : Vérifie le rôle (bibliothécaire)
+C -> M : get_utilisateur(id), get_livre(id)
+M -> BD : SELECT
+BD --> M : données
+M --> C : adhérent, livre
+
+C -> M : verifier_regles(adhérent, livre)
+M -> BD : SELECT (emprunts en cours, exemplaires)
+BD --> M : résultats
+M --> C : résultat de la vérification
+
+alt règles respectées
+  C -> M : creer_emprunt(adhérent, livre)
+  M -> BD : INSERT emprunt
+  M -> BD : UPDATE livre (exemplaires - 1)
+  BD --> M : OK
+  M --> C : emprunt créé
+  C --> N : Page de confirmation + date de retour
+  N --> B : Affiche la confirmation
+else règles non respectées
+  C --> N : Message d'erreur (motif du refus)
+  N --> B : Affiche le refus
+end
+@enduml
+
+
+' ============================================================
+' 4. DIAGRAMME DE CLASSES
+' ============================================================
+@startuml diagramme_classes
+skinparam classAttributeIconSize 0
+
+class Utilisateur {
+  - id : int
+  - nom : String
+  - prenom : String
+  - email : String
+  - mot_de_passe_hash : String
+  - role : String
+  - actif : boolean
+  + verifier_mot_de_passe(mdp) : boolean
+  + peut_emprunter() : boolean
+}
+
+class Categorie {
+  - id : int
+  - nom : String
+}
+
+class Livre {
+  - id : int
+  - titre : String
+  - auteur : String
+  - isbn : String
+  - annee : int
+  - nb_exemplaires : int
+  - nb_disponibles : int
+  + est_disponible() : boolean
+}
+
+class Emprunt {
+  - id : int
+  - date_emprunt : Date
+  - date_retour_prevue : Date
+  - date_retour_effective : Date
+  + est_en_retard() : boolean
+  + enregistrer_retour() : void
+}
+
+class Reservation {
+  - id : int
+  - date_reservation : Date
+  - statut : String
+}
+
+Utilisateur "1" -- "0..*" Emprunt : effectue >
+Livre "1" -- "0..*" Emprunt : concerne >
+Utilisateur "1" -- "0..*" Reservation : réserve >
+Livre "1" -- "0..*" Reservation : est réservé >
+Categorie "1" -- "0..*" Livre : classe >
+@enduml
